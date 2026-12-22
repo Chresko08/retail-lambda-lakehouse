@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: slv_clickstream
+    description: "Cleansed, deduplicated, partitioned, and clustered clickstream events."
+    columns:
+      - name: event_id
+        description: "Primary key of the event (guaranteed unique via QUALIFY + incremental MERGE)."
+        tests:
+          - unique
+          - not_null
+      - name: session_id
+        description: "User browsing session identifier."
+        tests:
+          - not_null
+      - name: user_id
+        description: "Customer identifier."
+        tests:
+          - not_null
+      - name: event_timestamp
+        description: "Event-time UTC timestamp."
+        tests:
+          - not_null
+      - name: ingested_at
+        description: "Ingestion watermark timestamp from Dataflow."
+        tests:
+          - not_null
+      - name: event_type
+        description: "E-commerce funnel stage."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['home_view', 'product_view', 'add_to_cart', 'checkout', 'purchase']

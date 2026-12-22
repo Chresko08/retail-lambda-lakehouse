@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: ecommerce_bronze
+    project: "{{ env_var('GCP_PROJECT_ID', 'retail-lambda-lakehouse') }}"
+    dataset: ecommerce_bronze
+    tables:
+      - name: bronze_clickstream
+        description: "Raw streaming clickstream events landed via Dataflow Storage Write API."
+      - name: deadletter_clickstream
+        description: "Quarantined malformed or schema-violating payloads routed by Beam DLQ."
+      - name: realtime_event_counts
+        description: "1-minute fixed-window operational telemetry with 16-minute allowed lateness."

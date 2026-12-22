@@ -1,0 +1,15 @@
+# Core Orchestration
+apache-airflow==3.3.2
+apache-airflow-providers-google
+
+# Data Processing
+apache-beam[gcp]==2.76.0
+
+# Data Transformation
+dbt-core==1.12.5
+dbt-bigquery==1.12.1
+
+# GCP SDKs
+google-cloud-pubsub
+google-cloud-bigquery
+google-cloud-storage

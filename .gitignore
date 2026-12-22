@@ -1,0 +1,39 @@
+# Virtual environments
+.venv/
+.airflow-venv/
+
+# Airflow configurations, databases, and generated credentials
+airflow*.cfg
+airflow*.db
+airflow*.db-shm
+airflow*.db-wal
+webserver_config.py
+*passwords*.generated
+
+# Logs & OS clutter
+logs/
+dags/logs/
+*.log
+*.pid
+.DS_Store
+
+# dbt build artifacts
+retail_lakehouse_dbt/logs/
+retail_lakehouse_dbt/target/
+retail_lakehouse_dbt/dbt_packages/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets & keys
+*.pem
+*.key
+service-account*.json
+credentials*.json
+.env
+
+# Frontend showcase build deps
+showcase/node_modules/
+showcase/dist/
