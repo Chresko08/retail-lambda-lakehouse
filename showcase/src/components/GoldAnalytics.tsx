@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { BarChart3, TrendingUp, Users } from 'lucide-react';
-import { RFM_SEGMENTS, TOP_PRODUCTS } from '../data/pipelineData';
+import { OMNICHANNEL_FUNNEL, RFM_SEGMENTS, VERIFIED_METRICS } from '../data/pipelineData';
 
 const SPRING = { type: 'spring' as const, bounce: 0, duration: 0.35 };
 
@@ -9,21 +9,28 @@ export function GoldAnalytics() {
   const [selectedSegment, setSelectedSegment] = useState(RFM_SEGMENTS[0].segment);
   const totalCustomers = RFM_SEGMENTS.reduce((sum, s) => sum + s.customers, 0);
   const activeSeg = RFM_SEGMENTS.find((s) => s.segment === selectedSegment) ?? RFM_SEGMENTS[0];
+  const maxFunnelEvents = OMNICHANNEL_FUNNEL[0].events;
 
   return (
     <section id="analytics" className="py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="max-w-2xl">
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
             Gold Business Marts (IAM Isolated)
           </span>
           <h2 className="section-heading mt-2 text-3xl font-bold text-[var(--text-primary)] sm:text-4xl">
-            PySpark Customer RFM &amp; Product Funnel Intelligence
+            PySpark Customer RFM &amp; Omnichannel Funnel
           </h2>
           <p className="mt-3 text-sm text-[var(--text-secondary)] sm:text-base">
-            Interactive breakdown of <code className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-xs">ecommerce_gold.gld_customer_rfm</code>{' '}
-            and <code className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-xs">gld_daily_product_metrics</code>{' '}
-            verified from live GCP runs.
+            Verified live outputs from{' '}
+            <code className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-primary)]">
+              ecommerce_gold.gld_customer_rfm
+            </code>{' '}
+            and{' '}
+            <code className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-primary)]">
+              ecommerce_silver.slv_clickstream
+            </code>{' '}
+            across 4,554 deduplicated events.
           </p>
         </div>
 
@@ -32,13 +39,13 @@ export function GoldAnalytics() {
           <div className="apple-glass rounded-3xl p-6 sm:p-8 lg:col-span-7">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <Users className="h-5 w-5 text-sky-400" />
+                <Users className="h-5 w-5 text-sky-500" />
                 <h3 className="text-lg font-bold text-[var(--text-primary)]">
                   Customer RFM Lifecycle Segments
                 </h3>
               </div>
               <span className="font-mono text-xs text-[var(--text-muted)]">
-                {totalCustomers} Scored Buyers
+                {totalCustomers} Scored Buyers • 5 Segments
               </span>
             </div>
 
@@ -52,8 +59,8 @@ export function GoldAnalytics() {
                     onClick={() => setSelectedSegment(seg.segment)}
                     className={`apple-btn-press w-full rounded-2xl border p-3.5 text-left transition cursor-pointer ${
                       isSelected
-                        ? 'border-sky-400/60 bg-[var(--bg-surface-strong)]'
-                        : 'border-[var(--border-glass)] bg-[var(--bg-subtle)] hover:border-sky-400/35'
+                        ? 'border-sky-500/60 bg-[var(--bg-surface-strong)]'
+                        : 'border-[var(--border-glass)] bg-[var(--bg-subtle)] hover:border-sky-500/35'
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs font-semibold">
@@ -84,12 +91,12 @@ export function GoldAnalytics() {
             </div>
 
             {/* Selected Segment Actionable Playbook */}
-            <div className="mt-5 rounded-2xl border border-sky-500/30 bg-sky-500/8 p-4">
+            <div className="mt-5 rounded-2xl border border-sky-500/30 bg-sky-500/10 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-bold text-[var(--text-primary)]">
                   Recommended CRM Playbook: {activeSeg.segment}
                 </span>
-                <span className="font-mono text-sky-400">
+                <span className="font-mono font-semibold text-sky-600 dark:text-sky-400">
                   Recency {activeSeg.avgRecencyDays}d • Freq {activeSeg.avgFrequency}x • LTV ${activeSeg.avgMonetary.toFixed(2)}
                 </span>
               </div>
@@ -97,59 +104,67 @@ export function GoldAnalytics() {
             </div>
           </div>
 
-          {/* Right: Daily Product Funnel Conversion */}
+          {/* Right: True Verified Omnichannel Conversion Funnel */}
           <div className="apple-glass rounded-3xl p-6 sm:p-8 lg:col-span-5 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <BarChart3 className="h-5 w-5 text-emerald-400" />
+                  <BarChart3 className="h-5 w-5 text-emerald-500" />
                   <h3 className="text-lg font-bold text-[var(--text-primary)]">
-                    Top SKU Funnel Metrics
+                    Omnichannel Conversion Funnel
                   </h3>
                 </div>
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-400">
-                  <TrendingUp className="h-3.5 w-3.5" /> SAFE_DIVIDE
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  <TrendingUp className="h-3.5 w-3.5" /> 18.3% View→Buy
                 </span>
               </div>
 
-              <div className="mt-6 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[var(--border-glass)] font-mono text-[11px] text-[var(--text-muted)]">
-                      <th className="pb-2.5">Product</th>
-                      <th className="pb-2.5 text-right">Views</th>
-                      <th className="pb-2.5 text-right">Buys</th>
-                      <th className="pb-2.5 text-right">Conv.</th>
-                      <th className="pb-2.5 text-right">Revenue</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border-glass)]">
-                    {TOP_PRODUCTS.map((row) => {
-                      const conv = row.views > 0 ? ((row.purchases / row.views) * 100).toFixed(1) : '0.0';
-                      return (
-                        <tr key={row.productId} className="hover:bg-[var(--bg-subtle)]">
-                          <td className="py-3 font-mono font-semibold text-[var(--text-primary)]">
-                            {row.productId}
-                          </td>
-                          <td className="py-3 text-right text-[var(--text-secondary)]">{row.views}</td>
-                          <td className="py-3 text-right text-[var(--text-secondary)]">{row.purchases}</td>
-                          <td className="py-3 text-right font-mono text-emerald-400">{conv}%</td>
-                          <td className="py-3 text-right font-mono font-semibold text-[var(--text-primary)]">
-                            ${row.revenue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+              <div className="mt-6 space-y-4">
+                {OMNICHANNEL_FUNNEL.map((stage) => {
+                  const widthPct = Math.max(Math.round((stage.events / maxFunnelEvents) * 100), 14);
+                  return (
+                    <div key={stage.stage}>
+                      <div className="flex items-baseline justify-between text-xs">
+                        <span className="font-semibold text-[var(--text-primary)]">{stage.label}</span>
+                        <span className="font-mono text-[var(--text-secondary)]">
+                          <strong className="text-[var(--text-primary)]">{stage.events.toLocaleString()}</strong> events •{' '}
+                          {stage.uniqueUsers} users
+                        </span>
+                      </div>
+                      <div className="mt-1.5 flex items-center gap-3">
+                        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                          <motion.div
+                            initial={{ width: 0 }}
+                            whileInView={{ width: `${widthPct}%` }}
+                            viewport={{ once: true }}
+                            transition={SPRING}
+                            className="h-full rounded-full"
+                            style={{ backgroundColor: stage.color }}
+                          />
+                        </div>
+                        <span className="w-28 text-right font-mono text-[11px] text-[var(--text-muted)]">
+                          {stage.stepRate}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
-            <div className="mt-6 rounded-2xl border border-[var(--border-glass)] bg-[var(--bg-subtle)] p-4 text-xs text-[var(--text-secondary)]">
-              <strong className="text-[var(--text-primary)]">BigQuery Physical Optimization:</strong>{' '}
-              Partitioned by <code className="font-mono">event_date</code> (DAY) and clustered by{' '}
-              <code className="font-mono">(event_date, product_id)</code> to guarantee sub-second BI dashboard queries
-              with zero divide-by-zero runtime exceptions.
+            <div className="mt-6 grid grid-cols-2 gap-3 border-t border-[var(--border-glass)] pt-5">
+              <div className="rounded-2xl border border-[var(--border-glass)] bg-[var(--bg-subtle)] p-3.5">
+                <div className="font-mono text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                  ${VERIFIED_METRICS.totalRevenue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                </div>
+                <div className="text-[11px] font-medium text-[var(--text-muted)]">Verified Purchase Revenue</div>
+              </div>
+              <div className="rounded-2xl border border-[var(--border-glass)] bg-[var(--bg-subtle)] p-3.5">
+                <div className="font-mono text-lg font-bold text-[var(--text-primary)]">
+                  {VERIFIED_METRICS.goldProductRows.toLocaleString()}
+                </div>
+                <div className="text-[11px] font-medium text-[var(--text-muted)]">Partitioned Gold SKU-Days</div>
+              </div>
             </div>
           </div>
         </div>

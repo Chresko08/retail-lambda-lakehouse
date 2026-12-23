@@ -2,43 +2,44 @@
 
 :root {
   --bg-canvas: #f5f5f7;
-  --bg-surface: rgba(255, 255, 255, 0.72);
-  --bg-surface-strong: rgba(255, 255, 255, 0.9);
-  --bg-subtle: rgba(15, 23, 42, 0.04);
-  --border-glass: rgba(15, 23, 42, 0.09);
-  --border-highlight: rgba(255, 255, 255, 0.8);
+  --bg-surface: rgba(255, 255, 255, 0.86);
+  --bg-surface-strong: #ffffff;
+  --bg-nav: rgba(245, 245, 247, 0.94);
+  --bg-subtle: rgba(15, 23, 42, 0.05);
+  --border-glass: rgba(15, 23, 42, 0.12);
   --text-primary: #1d1d1f;
-  --text-secondary: #424245;
-  --text-muted: #6e6e73;
+  --text-secondary: #3a3a3c;
+  --text-muted: #5c5c61;
   --accent-blue: #0071e3;
-  --accent-cyan: #0891b2;
-  --accent-emerald: #059669;
-  --accent-amber: #d97706;
-  --accent-rose: #e11d48;
-  --shadow-glass: 0 20px 50px -24px rgba(15, 23, 42, 0.16), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+  --code-bg: #f8fafc;
+  --code-header-bg: #eef2f6;
+  --code-text: #0f172a;
+  --code-border: rgba(15, 23, 42, 0.12);
+  --shadow-glass: 0 18px 44px -22px rgba(15, 23, 42, 0.14), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
 }
 
 .dark {
   --bg-canvas: #05070c;
-  --bg-surface: rgba(18, 22, 33, 0.68);
-  --bg-surface-strong: rgba(22, 27, 40, 0.88);
-  --bg-subtle: rgba(255, 255, 255, 0.045);
-  --border-glass: rgba(255, 255, 255, 0.1);
-  --border-highlight: rgba(255, 255, 255, 0.14);
+  --bg-surface: rgba(16, 20, 31, 0.78);
+  --bg-surface-strong: #111622;
+  --bg-nav: rgba(6, 9, 16, 0.92);
+  --bg-subtle: rgba(255, 255, 255, 0.05);
+  --border-glass: rgba(255, 255, 255, 0.11);
   --text-primary: #f5f5f7;
   --text-secondary: #c7c7cc;
-  --text-muted: #8e8e93;
+  --text-muted: #98989f;
   --accent-blue: #2997ff;
-  --accent-cyan: #38bdf8;
-  --accent-emerald: #34d399;
-  --accent-amber: #fbbf24;
-  --accent-rose: #fb7185;
+  --code-bg: #080c16;
+  --code-header-bg: #0f172a;
+  --code-text: #e2e8f0;
+  --code-border: rgba(148, 163, 184, 0.18);
   --shadow-glass: 0 24px 64px -20px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 88px;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
 }
@@ -51,18 +52,19 @@ body {
   font-size: 16px;
   line-height: 1.5;
   letter-spacing: 0;
-  transition: background-color 280ms ease, color 280ms ease;
+  overflow-x: hidden;
+  transition: background-color 260ms ease, color 260ms ease;
 }
 
 .display-heading {
   letter-spacing: -0.025em;
-  line-height: 1.06;
+  line-height: 1.07;
   font-optical-sizing: auto;
 }
 
 .section-heading {
   letter-spacing: -0.02em;
-  line-height: 1.12;
+  line-height: 1.14;
   font-optical-sizing: auto;
 }
 
@@ -75,7 +77,7 @@ body {
 }
 
 .apple-glass-nav {
-  background: var(--bg-surface);
+  background: var(--bg-nav);
   backdrop-filter: blur(24px) saturate(190%);
   -webkit-backdrop-filter: blur(24px) saturate(190%);
   border-bottom: 1px solid var(--border-glass);
@@ -90,9 +92,20 @@ body {
 
 .hero-mesh {
   background-image:
-    radial-gradient(60% 45% at 15% 10%, rgba(41, 151, 255, 0.16), transparent 65%),
-    radial-gradient(50% 40% at 85% 15%, rgba(52, 211, 153, 0.12), transparent 65%),
-    radial-gradient(45% 40% at 55% 80%, rgba(251, 191, 36, 0.08), transparent 70%);
+    radial-gradient(60% 45% at 15% 10%, rgba(41, 151, 255, 0.14), transparent 65%),
+    radial-gradient(50% 40% at 85% 15%, rgba(52, 211, 153, 0.11), transparent 65%),
+    radial-gradient(45% 40% at 55% 80%, rgba(251, 191, 36, 0.07), transparent 70%);
+}
+
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.flow-edge {
+  stroke-dasharray: 6 6;
+  animation: flowDash 1.4s linear infinite;
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -107,6 +120,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .flow-edge {
+    animation: none;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

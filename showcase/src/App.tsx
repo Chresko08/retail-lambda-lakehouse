@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ChaosSimulator } from './components/ChaosSimulator';
+import { DesignDecisionsSection } from './components/DesignDecisionsSection';
 import { GoldAnalytics } from './components/GoldAnalytics';
 import { Hero } from './components/Hero';
-import { InterviewModeDrawer } from './components/InterviewModeDrawer';
 import { LambdaExplorer } from './components/LambdaExplorer';
 import { Navbar } from './components/Navbar';
 import { ProofGallerySection } from './components/ProofGallerySection';
@@ -13,7 +13,6 @@ export default function App() {
   const [isDark, setIsDark] = useState(true);
   const [proofOpen, setProofOpen] = useState(false);
   const [proofIndex, setProofIndex] = useState(0);
-  const [interviewOpen, setInterviewOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
@@ -30,17 +29,14 @@ export default function App() {
         isDark={isDark}
         onToggleTheme={() => setIsDark((d) => !d)}
         onOpenProof={() => openProofAt(0)}
-        onOpenInterview={() => setInterviewOpen(true)}
       />
 
       <main>
-        <Hero
-          onOpenProof={() => openProofAt(0)}
-          onOpenInterview={() => setInterviewOpen(true)}
-        />
+        <Hero onOpenProof={() => openProofAt(0)} />
         <LambdaExplorer />
         <ChaosSimulator />
         <GoldAnalytics />
+        <DesignDecisionsSection />
         <ProofGallerySection onSelectProof={openProofAt} />
       </main>
 
@@ -50,11 +46,6 @@ export default function App() {
         open={proofOpen}
         initialIndex={proofIndex}
         onClose={() => setProofOpen(false)}
-      />
-
-      <InterviewModeDrawer
-        open={interviewOpen}
-        onClose={() => setInterviewOpen(false)}
       />
     </div>
   );

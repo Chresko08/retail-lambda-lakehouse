@@ -1,15 +1,14 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, BookOpen, CheckCircle2, Cloud, Eye, ShieldCheck, Zap } from 'lucide-react';
-import { VERIFIED_METRICS } from '../data/pipelineData';
+import { ArrowRight, CheckCircle2, Cloud, Eye, Github, ShieldCheck, Zap } from 'lucide-react';
+import { REPO_URL, VERIFIED_METRICS } from '../data/pipelineData';
 
 interface HeroProps {
   onOpenProof: () => void;
-  onOpenInterview: () => void;
 }
 
 const SPRING = { type: 'spring' as const, bounce: 0, duration: 0.45 };
 
-export function Hero({ onOpenProof, onOpenInterview }: HeroProps) {
+export function Hero({ onOpenProof }: HeroProps) {
   const kpis = [
     {
       label: 'Bronze Events Landed',
@@ -24,12 +23,12 @@ export function Hero({ onOpenProof, onOpenInterview }: HeroProps) {
     {
       label: 'Silver Deduplicated',
       value: VERIFIED_METRICS.silverDeduplicated.toLocaleString(),
-      sub: `${VERIFIED_METRICS.duplicatesRemoved} dupes eliminated via QUALIFY`,
+      sub: `${VERIFIED_METRICS.duplicatesRemoved} dupes removed via QUALIFY`,
     },
     {
       label: 'Gold RFM Customers',
       value: VERIFIED_METRICS.goldRfmCustomers.toLocaleString(),
-      sub: '6 PySpark quintile segments (1–5)',
+      sub: '5 active RFM segments (1–5 quintiles)',
     },
     {
       label: 'Automated Tests Passed',
@@ -47,14 +46,14 @@ export function Hero({ onOpenProof, onOpenInterview }: HeroProps) {
           transition={SPRING}
           className="mx-auto max-w-4xl text-center"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold text-emerald-400">
-            <CheckCircle2 className="h-3.5 w-3.5" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/12 px-4 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
             <span>Verified Live on Google Cloud Platform • Dataflow + Dataproc + BigQuery + dbt</span>
           </div>
 
           <h1 className="display-heading mt-6 text-4xl font-bold text-[var(--text-primary)] sm:text-6xl lg:text-[64px]">
             Retail Lambda Lakehouse.{' '}
-            <span className="bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-sky-500 via-cyan-500 to-emerald-500 dark:from-sky-400 dark:via-cyan-300 dark:to-emerald-400 bg-clip-text text-transparent">
               Built for real-world chaos.
             </span>
           </h1>
@@ -70,36 +69,38 @@ export function Hero({ onOpenProof, onOpenInterview }: HeroProps) {
               href="#architecture"
               className="apple-btn-press inline-flex items-center gap-2 rounded-full bg-[var(--accent-blue)] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-500/25 hover:brightness-110"
             >
-              <span>Explore Architecture</span>
+              <span>Explore Data Flow</span>
               <ArrowRight className="h-4 w-4" />
             </a>
 
             <button
               onClick={onOpenProof}
-              className="apple-btn-press inline-flex items-center gap-2 rounded-full border border-[var(--border-glass)] bg-[var(--bg-surface)] px-6 py-3 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md hover:border-emerald-400/50 cursor-pointer"
+              className="apple-btn-press inline-flex items-center gap-2 rounded-full border border-[var(--border-glass)] bg-[var(--bg-surface-strong)] px-6 py-3 text-sm font-semibold text-[var(--text-primary)] hover:border-emerald-500/50 cursor-pointer"
             >
-              <Eye className="h-4 w-4 text-emerald-400" />
+              <Eye className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
               <span>Inspect Live GCP Proof</span>
             </button>
 
-            <button
-              onClick={onOpenInterview}
-              className="apple-btn-press inline-flex items-center gap-2 rounded-full border border-[var(--border-glass)] bg-[var(--bg-surface)] px-6 py-3 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md hover:border-sky-400/50 cursor-pointer"
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="apple-btn-press inline-flex items-center gap-2 rounded-full border border-[var(--border-glass)] bg-[var(--bg-surface-strong)] px-6 py-3 text-sm font-semibold text-[var(--text-primary)] hover:border-sky-500/50"
             >
-              <BookOpen className="h-4 w-4 text-sky-400" />
-              <span>Interview Talking Points</span>
-            </button>
+              <Github className="h-4 w-4" />
+              <span>View Source Code</span>
+            </a>
           </div>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-[var(--text-muted)]">
             <span className="inline-flex items-center gap-1.5">
-              <Zap className="h-3.5 w-3.5 text-amber-400" /> 16-Min Late-Data Watermarking
+              <Zap className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" /> 16-Min Late-Data Watermarking
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Gold-Only IAM Isolation
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" /> Gold-Only IAM Isolation
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Cloud className="h-3.5 w-3.5 text-sky-400" /> FinOps Ephemeral Dataproc (`all_done`)
+              <Cloud className="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" /> FinOps Ephemeral Dataproc (all_done)
             </span>
           </div>
         </motion.div>
@@ -114,7 +115,7 @@ export function Hero({ onOpenProof, onOpenInterview }: HeroProps) {
           {kpis.map((kpi) => (
             <div
               key={kpi.label}
-              className="apple-glass rounded-2xl p-5 text-left transition hover:border-sky-400/40"
+              className="apple-glass rounded-2xl p-5 text-left transition hover:border-sky-500/40"
             >
               <div className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
                 {kpi.value}

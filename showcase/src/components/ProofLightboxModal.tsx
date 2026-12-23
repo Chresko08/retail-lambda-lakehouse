@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   CheckCircle2,
@@ -23,6 +23,8 @@ const SPRING = { type: 'spring' as const, bounce: 0, duration: 0.35 };
 export function ProofLightboxModal({ open, initialIndex, onClose }: ProofLightboxModalProps) {
   const [activeIndex, setActiveIndex] = useState(initialIndex);
   const [zoom, setZoom] = useState<ZoomLevel>(1);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const dragState = useRef({ dragging: false, moved: false, startX: 0, startY: 0, scrollLeft: 0, scrollTop: 0 });
 
   useEffect(() => {
     setActiveIndex(initialIndex);
@@ -58,6 +60,35 @@ export function ProofLightboxModal({ open, initialIndex, onClose }: ProofLightbo
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (zoom === 1 || !stageRef.current) return;
+    dragState.current = {
+      dragging: true,
+      moved: false,
+      startX: e.clientX,
+      startY: e.clientY,
+      scrollLeft: stageRef.current.scrollLeft,
+      scrollTop: stageRef.current.scrollTop,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragState.current.dragging || !stageRef.current) return;
+    const dx = e.clientX - dragState.current.startX;
+    const dy = e.clientY - dragState.current.startY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragState.current.moved = true;
+    stageRef.current.scrollLeft = dragState.current.scrollLeft - dx;
+    stageRef.current.scrollTop = dragState.current.scrollTop - dy;
+  };
+
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragState.current.dragging) {
+      dragState.current.dragging = false;
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
   return (
     <AnimatePresence>
       {open && activeShot && (
@@ -77,8 +108,8 @@ export function ProofLightboxModal({ open, initialIndex, onClose }: ProofLightbo
             onClick={(e) => e.stopPropagation()}
             className="flex h-[94vh] w-full max-w-[96vw] xl:max-w-7xl flex-col overflow-hidden rounded-3xl border border-slate-700/80 bg-slate-950 text-white shadow-2xl"
           >
-            {/* Header Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/80 px-5 py-3.5 backdrop-blur-md">
+            {/* Header Bar with Prev/Next & Zoom Controls (zero overlap over image stage) */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/90 px-5 py-3.5 backdrop-blur-md">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-sky-400">
                   <span>{activeShot.category}</span>
@@ -91,7 +122,29 @@ export function ProofLightboxModal({ open, initialIndex, onClose }: ProofLightbo
                 <p className="truncate text-xs text-slate-400">{activeShot.subtitle}</p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center rounded-xl border border-slate-700 bg-slate-900 p-1">
+                  <button
+                    onClick={handlePrev}
+                    className="rounded-lg p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer"
+                    aria-label="Previous screenshot"
+                    title="Previous (←)"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <span className="px-2 font-mono text-xs text-slate-400">
+                    {activeIndex + 1}/{PROOF_SCREENSHOTS.length}
+                  </span>
+                  <button
+                    onClick={handleNext}
+                    className="rounded-lg p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer"
+                    aria-label="Next screenshot"
+                    title="Next (→)"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+
                 <div className="flex items-center rounded-xl border border-slate-700 bg-slate-900 p-1">
                   <button
                     onClick={() => setZoom((z) => (z === 2 ? 1.5 : 1))}
@@ -137,23 +190,16 @@ export function ProofLightboxModal({ open, initialIndex, onClose }: ProofLightbo
               </div>
             </div>
 
-            {/* Full-Resolution Scrollable/Zoomable Stage */}
-            <div className="relative flex-1 overflow-auto bg-slate-950 p-3 sm:p-5">
-              <button
-                onClick={handlePrev}
-                className="fixed sm:absolute left-4 top-1/2 z-20 -translate-y-1/2 rounded-full border border-slate-700 bg-slate-900/90 p-2.5 text-slate-200 shadow-lg backdrop-blur-md transition hover:scale-105 hover:border-sky-400 cursor-pointer"
-                aria-label="Previous screenshot"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <button
-                onClick={handleNext}
-                className="fixed sm:absolute right-4 top-1/2 z-20 -translate-y-1/2 rounded-full border border-slate-700 bg-slate-900/90 p-2.5 text-slate-200 shadow-lg backdrop-blur-md transition hover:scale-105 hover:border-sky-400 cursor-pointer"
-                aria-label="Next screenshot"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
-
+            {/* Unobstructed Full-Resolution Stage with Drag-to-Pan */}
+            <div
+              ref={stageRef}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              className={`relative flex-1 overflow-auto bg-slate-950 p-3 sm:p-5 select-none ${
+                zoom > 1 ? 'cursor-grab active:cursor-grabbing' : ''
+              }`}
+            >
               <div className="flex min-h-full w-full items-center justify-center">
                 <motion.img
                   key={activeShot.id}
@@ -162,28 +208,31 @@ export function ProofLightboxModal({ open, initialIndex, onClose }: ProofLightbo
                   transition={SPRING}
                   src={activeShot.path}
                   alt={activeShot.title}
-                  onClick={cycleZoom}
+                  draggable={false}
+                  onClick={() => {
+                    if (!dragState.current.moved) cycleZoom();
+                  }}
                   style={{
                     width: zoom === 1 ? '100%' : `${zoom * 100}%`,
                     maxWidth: zoom === 1 ? '100%' : 'none',
-                    maxHeight: zoom === 1 ? '67vh' : 'none',
+                    maxHeight: zoom === 1 ? '68vh' : 'none',
                   }}
                   className={`rounded-xl border border-slate-800 object-contain shadow-2xl ${
-                    zoom === 1 ? 'cursor-zoom-in' : 'cursor-zoom-out'
+                    zoom === 1 ? 'cursor-zoom-in' : ''
                   }`}
                 />
               </div>
             </div>
 
             {/* Bottom Filmstrip */}
-            <div className="border-t border-slate-800 bg-slate-900/85 px-5 py-3.5 backdrop-blur-md">
+            <div className="border-t border-slate-800 bg-slate-900/90 px-5 py-3.5 backdrop-blur-md">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex items-start gap-2 text-xs text-emerald-300">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
                     {activeShot.verifiedNote}{' '}
                     <span className="text-slate-400">
-                      (Click image to zoom Fit / 150% / 200%, or use ← / → / Esc)
+                      (Click to zoom Fit / 150% / 200%, drag to pan when zoomed, or use ← / → / Esc)
                     </span>
                   </span>
                 </div>
@@ -196,7 +245,7 @@ export function ProofLightboxModal({ open, initialIndex, onClose }: ProofLightbo
                         setZoom(1);
                         setActiveIndex(idx);
                       }}
-                      className={`flex shrink-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left transition cursor-pointer ${
+                      className={`flex shrink-0 items-center gap-2 rounded-xl border px-3 py-1.5 text-left transition cursor-pointer ${
                         idx === activeIndex
                           ? 'border-sky-400 bg-sky-500/15 text-white'
                           : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-600'
@@ -205,9 +254,9 @@ export function ProofLightboxModal({ open, initialIndex, onClose }: ProofLightbo
                       <img
                         src={shot.path}
                         alt={shot.title}
-                        className="h-9 w-14 rounded-md border border-slate-800 object-cover"
+                        className="h-9 w-14 shrink-0 rounded-md border border-slate-800 object-cover"
                       />
-                      <span className="max-w-[130px] truncate text-xs font-medium">{shot.category}</span>
+                      <span className="whitespace-nowrap text-xs font-medium">{shot.category}</span>
                     </button>
                   ))}
                 </div>

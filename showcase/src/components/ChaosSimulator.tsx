@@ -114,8 +114,10 @@ export function ChaosSimulator() {
                 Chaos, Watermarking &amp; Dead-Letter Queue Simulator
               </h2>
               <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                Inject real-world production faults to see how Beam event-time watermarking, side-output DLQ, and dbt
-                <code className="mx-1 rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-xs">QUALIFY</code>
+                Inject real-world production faults to see how Beam event-time watermarking, side-output DLQ, and dbt{' '}
+                <code className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-primary)]">
+                  QUALIFY
+                </code>{' '}
                 protect Gold analytics.
               </p>
             </div>
